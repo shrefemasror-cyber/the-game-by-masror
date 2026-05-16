@@ -1,0 +1,73 @@
+<div id="war-game" style="text-align:center; background:#000; padding:20px; border:2px solid red; margin-top:20px; border-radius:15px;">
+    <h2 style="color:red;">⚔️ شەڕێ جادەیی: مەسروور</h2>
+    <canvas id="warCanvas" width="400" height="200" style="background:url('https://i.imgur.com/39D37Xn.png'); border:3px solid #333;"></canvas>
+    <p style="color:white;">(A, D) بۆ ڕێڤەچوونێ - (Space) بۆ لێدان و شەڕی!</p>
+    <h3 id="killScore" style="color:red;">Kills: 0</h3>
+</div>
+
+<script>
+    const warCanvas = document.getElementById("warCanvas");
+    const wCtx = warCanvas.getContext("2d");
+
+    let player = { x: 50, y: 140, w: 40, h: 50, color: '#00ff00', isAttacking: false };
+    let enemies = [];
+    let kills = 0;
+
+    // دروستکرنا دوژمنان
+    setInterval(() => {
+        enemies.push({ x: 400, y: 140, w: 40, h: 50, color: 'red' });
+    }, 2000);
+
+    function updateWar() {
+        // جوولەیا دوژمنان بەرەف مەسرووری
+        enemies.forEach((enemy, index) => {
+            enemy.x -= 2;
+
+            // ئەگەر دوژمن گەهشتە یاریزانی
+            if (player.x < enemy.x + enemy.w && player.x + player.w > enemy.x) {
+                if (player.isAttacking) {
+                    enemies.splice(index, 1);
+                    kills++;
+                    document.getElementById("killScore").innerText = "Kills: " + kills;
+                } else {
+                    // Game Over ئەگەر لێ نەدەت
+                    console.log("تە لێدا!");
+                }
+            }
+        });
+    }
+
+    function drawWar() {
+        wCtx.clearRect(0, 0, warCanvas.width, warCanvas.height);
+        
+        // ئەرز (جادە)
+        wCtx.fillStyle = "#333";
+        wCtx.fillRect(0, 190, 400, 10);
+
+        // کێشانا مەسروور
+        wCtx.fillStyle = player.isAttacking ? "white" : player.color;
+        wCtx.fillRect(player.x, player.y, player.w, player.h);
+        
+        // ئەگەر هێرش کر (شمشێر)
+        if(player.isAttacking) {
+            wCtx.fillStyle = "yellow";
+            wCtx.fillRect(player.x + 40, player.y + 20, 30, 5);
+        }
+
+        // کێشانا دوژمنان
+        wCtx.fillStyle = "red";
+        enemies.forEach(e => wCtx.fillRect(e.x, e.y, e.w, e.h));
+    }
+
+    window.addEventListener("keydown", (e) => {
+        if (e.key === "a" && player.x > 0) player.x -= 10;
+        if (e.key === "d" && player.x < 350) player.x += 10;
+        if (e.key === " ") {
+            player.isAttacking = true;
+            setTimeout(() => { player.isAttacking = false; }, 200);
+        }
+    });
+
+    function warLoop() { updateWar(); drawWar(); requestAnimationFrame(warLoop); }
+    warLoop();
+</script>
